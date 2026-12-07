@@ -11,6 +11,12 @@
 
 [✨ 套装成员](#-套装成员与仓库导航) · [🏗️ 系统架构](#️-系统架构与协同机制) · [🔧 核心工程亮点](#-核心工程难点攻克) · [📊 工程量化指标](#-技术栈与工程规模) · [🚀 快速部署](#-快速部署与体验)
 
+<br>
+
+<img src="assets/desktop-showcase.jpg" width="900" alt="WinDesk Suite Windows 11 实机桌面效果：顶部 Wisland Plus 液态灵动岛滚动歌词 + 两侧 ClearDesk Plus 毛玻璃收纳与性能组件 + 底部清透 Dock">
+
+*Windows 11 实机桌面效果：顶部 Wisland Plus 灵动岛实时歌词 · 左右 ClearDesk Plus 折叠收纳与性能监控 · 底部清透玻璃 Dock*
+
 </div>
 
 ---
