@@ -29,7 +29,7 @@ Windows 桌面美化与效率工具长期存在四个典型工程痛点：
 3. **开机冷启动慢与空闲功耗高**：多服务常驻工具在开机阶段串行初始化重型依赖，空闲时持续高刷截屏造成明显 CPU/GPU 占用；
 4. **桌面图标整理侵入性强**：传统整理工具往往直接移动桌面真实文件或修改目录结构，容易触发 UAC 权限弹窗或破坏游戏/软件更新器。
 
-**WinDesk Suite** 基于两个优秀的 MIT 开源项目（`AsamiAkito/wisland` 与 `visual-life/ClearDesk`）进行深度二次架构改造，形成一套跨技术栈协同工作的 Windows 桌面效率套件，在保留上游完整提交历史与开源协议合规的前提下，**合计改造 44 个核心源码文件、新增 18 个独立功能模块、净增 4,000+ 行生产代码与自动化测试**。
+**WinDesk Suite** 基于两个优秀的 MIT 开源项目（`AsamiAkito/wisland` 与 `visual-life/ClearDesk`）进行深度二次架构改造，形成一套跨技术栈协同工作的 Windows 桌面效率套件，在保留上游完整提交历史与开源协议合规的前提下，**合计改造 44 个核心源码文件、新增 20 个独立功能模块与测试套件、净增 5,700+ 行生产代码与自动化测试**。
 
 ---
 
@@ -38,7 +38,7 @@ Windows 桌面美化与效率工具长期存在四个典型工程痛点：
 | 子项目 | 技术栈 | 核心定位 | 深度定制亮点 | 仓库与发行包 |
 | :--- | :--- | :--- | :--- | :--- |
 | **[Wisland Plus](https://github.com/knight9lin/wisland-plus)** | Python 3.10+<br>PySide6 · Win32 · UIA | 屏幕边缘液态毛玻璃灵动岛 & 个人效率中枢 | Z 序全屏感知与渲染休眠、延迟导入两阶段冷启动、DotIsle 效率与左下角轻提醒生态、Win11 原生 `LiveCaptions` + DeepSeek/Gemini 免本地模型实时字幕、任务栏歌词与多中转站 AI 额度监控 | 👉 **[源码仓库](https://github.com/knight9lin/wisland-plus)**<br>📦 **[Releases](https://github.com/knight9lin/wisland-plus/releases)** |
-| **[ClearDesk Plus](https://github.com/knight9lin/ClearDesk-Plus)** | C# · WPF<br>.NET Framework 4.8 · WinRT/Win32 | 桌面无侵入智能分类整理 & 增强型动态 Dock | 零改动桌面文件智能软件分类（2×2 毛玻璃文件夹 + `.lnk/.url` 去重）、独立进程隔离任务栏防强杀恢复守护、零延迟登录计划任务启动、快捷控制中心（亮度/Wi-Fi/蓝牙）与 Dock 多窗口切换器 | 👉 **[源码仓库](https://github.com/knight9lin/ClearDesk-Plus)**<br>📦 **[Releases](https://github.com/knight9lin/ClearDesk-Plus/releases)** |
+| **[ClearDesk Plus](https://github.com/knight9lin/ClearDesk-Plus)** | C# · WPF<br>.NET Framework 4.8 · WinRT/Win32 | 桌面无侵入智能分类整理 & 增强型动态 Dock | 零改动桌面文件智能软件分类（2×2 毛玻璃文件夹 + `.lnk/.url` 去重）、实时捕获「新增与下载」智能收件箱、桌面图标直拖入文件夹与折叠态弹簧展开、独立进程隔离任务栏防强杀恢复守护、零延迟登录计划任务启动、快捷控制中心与 Dock 多窗口切换器 | 👉 **[源码仓库](https://github.com/knight9lin/ClearDesk-Plus)**<br>📦 **[Releases](https://github.com/knight9lin/ClearDesk-Plus/releases)** |
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TB
     end
 
     subgraph Bottom["底部桌面层 · ClearDesk Plus (C# / WPF)"]
-        CatEngine["无侵入应用分类引擎\n(.lnk 目标 + .url 协议 + 2x2 玻璃文件夹)"]
+        CatEngine["无侵入应用分类与实时收件箱\n(.lnk/.url 去重 · 桌面/下载实时抓取 · 直拖归类)"]
         DockCC["增强 Dock & 控制中心\n(全屏保留 · 多窗口切换 · Wi-Fi / BT / 亮度)"]
         BootOpt["零延迟登录计划任务\n+ 后台异步初始化"]
     end
@@ -88,9 +88,9 @@ flowchart TB
 - **痛点**：原版采用同名子进程 `ClearDesk.exe --guard` 做崩溃守护，任务管理器执行“结束进程树”时主进程与守护进程会被一并强杀；同时旧版恢复逻辑未重新置顶 Win11 Xaml Island 任务栏并广播工作区变更。
 - **方案**：拆分独立编译产物 `TaskbarRecoveryHost.exe`，通过父子进程隔离机制独立驻留并持有恢复上下文快照；一旦主进程非正常终止，守护进程立即还原任务栏裁剪区、刷新 Xaml Island 层级并广播 `WM_SETTINGCHANGE(SPI_SETWORKAREA)` 使最大化窗口回缩至正常边界。
 
-### 2. 无侵入式多维度应用自动分类引擎（ClearDesk Plus）
-- **痛点**：用户桌面通常混杂上百个 `.lnk` 与 `.url`（Steam/Epic/WeGame 等游戏快捷方式），直接搬移文件易触发权限问题或破坏软件升级器。
-- **方案**：在 `AppCategorizer.cs` 中构建零文件侵入的虚拟分类层——综合解析快捷方式展示名、`.lnk` 目标安装路径目录特征、`.url` 协议头，辅以 `mtime` 缓存与锁保护实现毫秒级归类；自动对同名 `.lnk` 与 `.url` 执行去重（优先保留高清 `.lnk`），并以离屏合成 2×2 微缩图标毛玻璃文件夹呈现在桌面收纳格与启动台中。
+### 2. 无侵入式多维度应用自动分类、实时收件箱与直拖归类（ClearDesk Plus）
+- **痛点**：用户桌面通常混杂上百个 `.lnk` 与 `.url`（Steam/Epic/WeGame 等游戏快捷方式），直接搬移文件易触发权限问题或破坏软件升级器；新安装程序与浏览器新下载文件分散在桌面和下载目录，查找与整理繁琐。
+- **方案**：在 `AppCategorizer.cs` 与 `RecentCaptureService.cs` 中构建零文件侵入的虚拟分类与实时监听层——综合解析快捷方式展示名、`.lnk` 目标安装路径目录特征、`.url` 协议头，辅以 `mtime` 缓存实现毫秒级归类与同名去重，并以离屏合成 2×2 微缩图标毛玻璃文件夹呈现在桌面收纳格与启动台中；并发监听桌面与 Windows Known Folder「下载」目录（自动过滤 15+ 类未完成下载临时文件）汇入顶置 **「新增与下载」** 文件夹；支持从桌面直接拖放图标（强制 `Link/Copy` 防误删）至目标分类文件夹，并提供折叠态悬停弹簧展开与 `← 返回` 跨分类拖放。
 
 ### 3. 全屏 Z 序感知渲染休眠 & 两阶段极速冷启动（Wisland Plus）
 - **痛点**：全屏看视频、浏览最大化网页时浮窗遮挡视觉；传统检测易误判透明覆盖层或系统浮窗；冷启动阶段同步导入全部模块导致开机等待明显。
@@ -107,7 +107,7 @@ flowchart TB
 | 维度 | Wisland Plus | ClearDesk Plus | 合计 |
 | :--- | :--- | :--- | :--- |
 | **核心语言与框架** | Python 3.10+ · PySide6 · Win32 API · UIA | C# · WPF · .NET Framework 4.8 · WinRT/Win32 | 跨语言双端协同 |
-| **源码改造规模** | 修改 24 文件 · 新增 13 模块（`+2,793 / -288` 行） | 修改 20 文件 · 新增 5 模块（`+1,294 / -70` 行） | **44 文件修改 · 18 新增模块 · +4,087 行** |
+| **源码改造规模** | 修改 24 文件 · 新增 13 模块（`+2,793 / -288` 行） | 修改 20 文件 · 新增 7 模块与测试（`+3,002 / -119` 行） | **44 文件修改 · 20 新增模块 · +5,795 行** |
 | **自动化验证** | `unittest` 全量 29 项单元测试通过 | Roslyn 确定性编译通过 + `Self` 自检套件全通 | **双端测试全绿** |
 | **分发形态** | 源码独立 `.venv` 自动初始化包 + SHA-256 | 绿色可执行包（含独立恢复守护进程）+ SHA-256 | 开箱即用 |
 
@@ -116,7 +116,7 @@ flowchart TB
 ## 🚀 快速部署与体验
 
 ### 方式一：直接下载成品 Release 包（推荐）
-1. **部署 ClearDesk Plus**：前往 [ClearDesk-Plus Releases](https://github.com/knight9lin/ClearDesk-Plus/releases) 下载 `ClearDesk-Plus-v2.4.3-plus-win-x64.zip`，完整解压后双击运行 `ClearDesk.exe`。
+1. **部署 ClearDesk Plus**：前往 [ClearDesk-Plus Releases](https://github.com/knight9lin/ClearDesk-Plus/releases) 下载 `ClearDesk-Plus-v2.4.3-plus.1-win-x64.zip`，完整解压后双击运行 `ClearDesk.exe`。
 2. **部署 Wisland Plus**：前往 [wisland-plus Releases](https://github.com/knight9lin/wisland-plus/releases) 下载 `wisland-plus-v1.3.0-plus-win-source.zip`，解压后双击 `setup.bat` 初始化隔离环境（需 Python 3.10+），完成后双击 `wisland.vbs` 无窗口启动。
 
 ### 方式二：PowerShell 一键拉取双仓库源码
